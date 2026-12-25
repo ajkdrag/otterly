@@ -341,7 +341,7 @@ Plugins take host callbacks as options. Async callbacks get an `AbortSignal` tha
 
 `line_numbers()` is a gutter for source mode and text files. Pass it in `source_extensions` or in the text state's extensions, never in `extensions`: rich mode draws code blocks and tables as one widget each, so rows and numbers would not line up. Nested editors in widgets get no gutter because they only exist in rich mode.
 
-The gutter is always installed in those modes, and the host shows it by setting `--editor-gutter-display` to `flex` on `:root`. The default hides it. The gutter sits left of the centered text column instead of the pane edge (auto left margin on the gutter, auto right margin on the content), and a hidden gutter has zero width, so the text stays centered. Its font size repeats the source mode size in `source_theme`. Change both together.
+The gutter is always installed in those modes, and the host shows it by setting `--editor-gutter-display` to `flex` on `:root`. The default hides it. The gutter and content share the spare space through auto margins. Markdown source stays centered. Text files fill the pane by default, so the gutter sits at the pane edge. Set `--text-file-max-width` to `var(--editor-max-width)` to center them too. Only text files use `--text-file-padding-x` and `--text-file-padding-y`. They scroll horizontally unless the host sets `--text-file-white-space` to `break-spaces`. Markdown always wraps. The gutter uses the same font size as `source_theme`. Change both together.
 
 ## Vim
 

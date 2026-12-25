@@ -20,7 +20,10 @@
     EditorSettings,
     SettingsCategory,
   } from "$lib/shared/types/editor_settings";
-  import { DEFAULT_EDITOR_SETTINGS } from "$lib/shared/types/editor_settings";
+  import {
+    DEFAULT_EDITOR_SETTINGS,
+    TEXT_FILE_LAYOUTS,
+  } from "$lib/shared/types/editor_settings";
   import type { Theme, ThemeFileState } from "$lib/shared/types/theme";
   import type { HotkeyConfig, HotkeyBinding } from "$lib/features/hotkey";
   import { draggable } from "$lib/shared/utils/draggable";
@@ -99,6 +102,13 @@
 
   // A theme can set its own editor width, which wins over the Layout setting.
   const theme_max_width_ch = $derived(active_theme.editor_max_width_ch);
+
+  const theme_layout = $derived(active_theme.text_file_layout);
+  const text_file_layout = $derived(
+    theme_layout === "inherit"
+      ? editor_settings.text_file_layout
+      : theme_layout,
+  );
 
   const tab_count_options = Array.from({ length: 10 }, (_, i) => ({
     value: String(i + 1),
@@ -229,7 +239,8 @@
                 <span class="SettingsDialog__label">Editor Max Width</span>
                 <span class="SettingsDialog__description">
                   {#if theme_max_width_ch === null}
-                    Maximum line width for the editor content (in characters)
+                    Maximum width for Markdown and centered text files (in
+                    characters)
                   {:else}
                     Overridden by the active theme ({theme_max_width_ch}ch)
                   {/if}
@@ -271,6 +282,53 @@
                   <RotateCcw />
                 </button>
               </div>
+            </div>
+            <div class="SettingsDialog__row">
+              <div class="SettingsDialog__label-group">
+                <span class="SettingsDialog__label">Other Text Files</span>
+                <span class="SettingsDialog__description">
+                  {theme_layout === "inherit"
+                    ? "Layout for scripts and other non-Markdown files"
+                    : "Overridden by the active theme"}
+                </span>
+              </div>
+              <Select.Root
+                type="single"
+                value={text_file_layout}
+                disabled={theme_layout !== "inherit"}
+                onValueChange={(v) => {
+                  if (v === "full_width" || v === "centered")
+                    update("text_file_layout", v);
+                }}
+              >
+                <Select.Trigger class="w-36" aria-label="Other text files">
+                  <span data-slot="select-value"
+                    >{TEXT_FILE_LAYOUTS.find(
+                      (option) => option.value === text_file_layout,
+                    )?.label}</span
+                  >
+                </Select.Trigger>
+                <Select.Content>
+                  {#each TEXT_FILE_LAYOUTS as option (option.value)}
+                    <Select.Item value={option.value}
+                      >{option.label}</Select.Item
+                    >
+                  {/each}
+                </Select.Content>
+              </Select.Root>
+            </div>
+            <div class="SettingsDialog__row">
+              <div class="SettingsDialog__label-group">
+                <span class="SettingsDialog__label">Word Wrap</span>
+                <span class="SettingsDialog__description"
+                  >Wrap long lines in non-Markdown files</span
+                >
+              </div>
+              <Switch.Root
+                aria-label="Word wrap"
+                checked={editor_settings.text_file_word_wrap}
+                onCheckedChange={(v) => update("text_file_word_wrap", v)}
+              />
             </div>
             <div class="SettingsDialog__row">
               <div class="SettingsDialog__label-group">

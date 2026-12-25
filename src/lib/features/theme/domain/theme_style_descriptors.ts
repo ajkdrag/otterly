@@ -1,3 +1,4 @@
+import { TEXT_FILE_LAYOUTS } from "$lib/shared/types/editor_settings";
 import type { Theme } from "$lib/shared/types/theme";
 
 export type ThemeStyleCategory =
@@ -225,7 +226,7 @@ export const STYLE_DESCRIPTORS: ThemeStyleDescriptor[] = [
   {
     id: "editor_padding_x",
     theme_key: "editor_padding_x",
-    label: "Horizontal Padding",
+    label: "Markdown Horizontal Padding",
     description: "Left and right padding inside the editor",
     category: "layout",
     control: "slider",
@@ -238,7 +239,7 @@ export const STYLE_DESCRIPTORS: ThemeStyleDescriptor[] = [
   {
     id: "editor_padding_y",
     theme_key: "editor_padding_y",
-    label: "Vertical Padding",
+    label: "Markdown Vertical Padding",
     description: "Top and bottom padding inside the editor",
     category: "layout",
     control: "slider",
@@ -253,7 +254,7 @@ export const STYLE_DESCRIPTORS: ThemeStyleDescriptor[] = [
     theme_key: "editor_max_width_ch",
     label: "Editor Max Width",
     description:
-      "Maximum line width in characters. Unset uses the Layout setting",
+      "Width of centered content in characters. Unset uses the Layout setting",
     category: "layout",
     control: "slider",
     tags: ["width", "max", "line", "length", "measure", "editor", "column"],
@@ -262,6 +263,43 @@ export const STYLE_DESCRIPTORS: ThemeStyleDescriptor[] = [
     step: 5,
     unit: "ch",
     nullable: true,
+  },
+
+  {
+    id: "text_file_layout",
+    theme_key: "text_file_layout",
+    label: "Other Text Files",
+    description: "Layout for scripts, plain text and other non-Markdown files",
+    category: "layout",
+    control: "select",
+    tags: ["code", "scripts", "text", "width", "centered"],
+    options: [{ value: "inherit", label: "Use setting" }, ...TEXT_FILE_LAYOUTS],
+  },
+  {
+    id: "text_file_padding_x",
+    theme_key: "text_file_padding_x",
+    label: "Text File Horizontal Padding",
+    description: "Left and right padding in non-Markdown files",
+    category: "layout",
+    control: "slider",
+    tags: ["padding", "horizontal", "code", "text"],
+    min: 0.5,
+    max: 6,
+    step: 0.25,
+    unit: "rem",
+  },
+  {
+    id: "text_file_padding_y",
+    theme_key: "text_file_padding_y",
+    label: "Text File Vertical Padding",
+    description: "Top and bottom padding in non-Markdown files",
+    category: "layout",
+    control: "slider",
+    tags: ["padding", "vertical", "code", "text"],
+    min: 0.5,
+    max: 6,
+    step: 0.25,
+    unit: "rem",
   },
 
   // ── Headings ──

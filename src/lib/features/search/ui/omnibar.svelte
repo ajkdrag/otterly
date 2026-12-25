@@ -598,6 +598,7 @@
       case "show_vault_dashboard_on_open":
       case "vim_mode_enabled":
       case "vim_repeat_held_keys":
+      case "text_file_word_wrap":
       case "line_numbers_enabled":
         return settings[key] ? "On" : "Off";
       case "autosave_delay_ms":
@@ -606,6 +607,10 @@
         return `${settings.max_open_tabs} tabs`;
       case "editor_max_width_ch":
         return `${settings.editor_max_width_ch} ch`;
+      case "text_file_layout":
+        return settings.text_file_layout === "centered"
+          ? "Centered"
+          : "Full width";
       case "editor_zoom":
         return `${Math.round(settings.editor_zoom * 100)}%`;
       case "heading_filename_delimiter":

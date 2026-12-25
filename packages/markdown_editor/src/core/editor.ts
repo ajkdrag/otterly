@@ -79,6 +79,7 @@ export function create_text_state(
   return create_source_state(source, [
     editor_theme,
     source_theme,
+    EditorView.editorAttributes.of({ class: "md-text-file" }),
     EditorView.lineWrapping,
     EditorState.allowMultipleSelections.of(true),
     drawSelection(),

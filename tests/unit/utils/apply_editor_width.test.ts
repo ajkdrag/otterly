@@ -24,7 +24,7 @@ describe("apply_editor_width", () => {
   });
 
   it("applies the editor width with the viewport cap", () => {
-    apply_editor_width(110);
+    apply_editor_width(110, "full_width", false);
 
     expect(properties.get("--editor-max-width")).toBe("min(110ch, 90%)");
   });
@@ -33,7 +33,7 @@ describe("apply_editor_width", () => {
     (globalThis as { document: Document | undefined }).document = undefined;
 
     expect(() => {
-      apply_editor_width(110);
+      apply_editor_width(110, "full_width", false);
     }).not.toThrow();
 
     globalThis.document = original_document;

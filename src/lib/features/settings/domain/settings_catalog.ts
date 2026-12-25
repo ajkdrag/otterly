@@ -189,7 +189,8 @@ export const SETTINGS_REGISTRY: SettingDefinition[] = [
   {
     key: "editor_max_width_ch",
     label: "Editor Max Width",
-    description: "Maximum line width for the editor content in characters",
+    description:
+      "Maximum width for Markdown and centered text files in characters",
     category: "Layout",
     keywords: [
       "editor",
@@ -199,6 +200,26 @@ export const SETTINGS_REGISTRY: SettingDefinition[] = [
       "readability",
       "line width",
       "reading width",
+    ],
+  },
+  {
+    key: "text_file_layout",
+    label: "Other Text Files",
+    description: "Layout for scripts and other non-Markdown files",
+    category: "Layout",
+    keywords: ["code", "text", "scripts", "full width", "centered", "layout"],
+  },
+  {
+    key: "text_file_word_wrap",
+    label: "Word Wrap",
+    description: "Wrap long lines in non-Markdown files",
+    category: "Layout",
+    keywords: [
+      "word wrap",
+      "line wrap",
+      "horizontal scrolling",
+      "code",
+      "text",
     ],
   },
   {

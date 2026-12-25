@@ -82,6 +82,35 @@ describe("line numbers", () => {
     expect(view.dom.querySelectorAll(".cm-gutters")).toHaveLength(0);
   });
 
+  test("switching buffers restores the Markdown column and its gutter", () => {
+    const view = open_note("source", 0);
+    const markdown = view.state;
+    const text = create_text_state("print(1)", line_numbers());
+    view.setState(text);
+    expect(winning_style(view.contentDOM, "max-width")).toContain(
+      "--text-file-max-width",
+    );
+    expect(winning_style(view.contentDOM, "padding")).toContain(
+      "--text-file-padding-y",
+    );
+    expect(winning_style(view.contentDOM, "white-space")).toContain(
+      "--text-file-white-space",
+    );
+    expect(shown_numbers(view)).toEqual(["1"]);
+
+    view.setState(markdown);
+    expect(winning_style(view.contentDOM, "white-space")).toBe("break-spaces");
+    expect(winning_style(view.contentDOM, "max-width")).toContain(
+      "--editor-max-width",
+    );
+    expect(shown_numbers(view)).toHaveLength(11);
+    set_editor_mode(view, "rich");
+    expect(winning_style(view.contentDOM, "max-width")).toContain(
+      "--editor-max-width",
+    );
+    expect(view.dom.querySelector(".cm-gutters")).toBeNull();
+  });
+
   test("a text file numbers every line", () => {
     const parent = document.createElement("div");
     document.body.append(parent);
@@ -98,17 +127,17 @@ describe("line numbers", () => {
   // the winning rule itself: most classes first, then the later rule.
   test("the text column keeps its left edge against the gutter", () => {
     const view = open_note("source", 0);
-    expect(winning_margin_left(view.contentDOM)).toBe("0px");
+    expect(winning_style(view.contentDOM, "margin-left")).toBe("0px");
   });
 });
 
-function winning_margin_left(element: Element): string {
+function winning_style(element: Element, property: string): string {
   let winner = { classes: -1, value: "" };
   for (const sheet of document.styleSheets)
     for (const rule of sheet.cssRules) {
       if (!(rule instanceof CSSStyleRule)) continue;
       if (!element.matches(rule.selectorText)) continue;
-      const value = rule.style.getPropertyValue("margin-left");
+      const value = rule.style.getPropertyValue(property);
       if (!value) continue;
       const classes = rule.selectorText.match(/\.[^\s.>]+/g)?.length ?? 0;
       if (classes >= winner.classes) winner = { classes, value };

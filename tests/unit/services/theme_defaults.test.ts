@@ -101,6 +101,9 @@ describe("theme defaults", () => {
     delete saved_before.ui_radius;
     delete saved_before.file_tree_density;
     delete saved_before.editor_max_width_ch;
+    delete saved_before.text_file_layout;
+    delete saved_before.text_file_padding_x;
+    delete saved_before.text_file_padding_y;
     const service = create_theme_service({
       active_theme_id: "old",
       user_themes: [saved_before],
@@ -114,6 +117,9 @@ describe("theme defaults", () => {
       ui_radius: 0.25,
       file_tree_density: "normal",
       editor_max_width_ch: null,
+      text_file_layout: "inherit",
+      text_file_padding_x: 0.75,
+      text_file_padding_y: 1.5,
     });
   });
 

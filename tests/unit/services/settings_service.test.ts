@@ -233,14 +233,21 @@ describe("SettingsService", () => {
     expect(settings_port.set_setting).toHaveBeenCalledWith("editor_zoom", 1.2);
   });
 
-  it("loads line_numbers_enabled for a window without a vault", async () => {
+  it("loads the text layout and line numbers for a window without a vault", async () => {
     const { service } = make_service({
-      global_get: (key) => (key === "line_numbers_enabled" ? true : null),
+      global_get: (key) => {
+        if (key === "line_numbers_enabled" || key === "text_file_word_wrap")
+          return true;
+        if (key === "text_file_layout") return "centered";
+        return null;
+      },
     });
 
     const settings = await service.load_global_editor_settings();
 
     expect(settings.line_numbers_enabled).toBe(true);
+    expect(settings.text_file_layout).toBe("centered");
+    expect(settings.text_file_word_wrap).toBe(true);
   });
 
   it("loads the saved zoom for a window without a vault", async () => {

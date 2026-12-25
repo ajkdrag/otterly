@@ -1346,8 +1346,13 @@ These scenarios apply to the editor package as a framework.
 ### LINE-001. Line numbers in source mode and text files
 
 - **Setup/action:** Turn on Line Numbers in Settings, or press Cmd/Ctrl+Shift+Y. Open a note in source mode, then a `.py` file. Switch the note back to rich mode.
-- **Expected:** Source mode and text files show one number per source line, beside the left edge of the centered text column. A wrapped line has one number at its top. Rich mode shows no numbers, including beside code blocks and tables. Zoom changes the numbers with the text. Turning the setting off puts the text back in the center.
+- **Expected:** Source mode and text files show one number per source line. A wrapped line has one number at its top. Rich mode shows no numbers, including beside code blocks and tables. Zoom changes the numbers with the text. The gutter follows the text column. Hiding it keeps the chosen layout.
 - **Edge cases/notes:** The setting is global and applies to document windows too. Unverified in a real window: gutter alignment, zoom, wide panes, and the first paint of a document window with the setting on.
+
+### LINE-002. Other text files have their own layout
+
+- **Setup/action:** Open a script in a wide vault pane and a document window. Toggle line numbers. Switch between the script and a Markdown note in rich and source views.
+- **Expected:** The script fills the pane by default. Long lines scroll horizontally. Settings > Layout > Word Wrap wraps them without inserting newlines or changing Markdown. The default horizontal and vertical padding are 0.75rem and 1.5rem. Markdown keeps its centered column and padding. Settings > Layout > Other Text Files can center the script at the same width limit. A theme can override the choice and change text file padding independently.
 
 ## 25. Files opened outside a vault
 

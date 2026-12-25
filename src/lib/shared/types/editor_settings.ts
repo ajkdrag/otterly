@@ -9,6 +9,13 @@ export type SettingsCategory =
 
 export type HeadingFilenameDelimiter = "spaces" | "hyphens";
 
+export type TextFileLayout = "full_width" | "centered";
+
+export const TEXT_FILE_LAYOUTS = [
+  { value: "full_width", label: "Full width" },
+  { value: "centered", label: "Centered" },
+] as const;
+
 export type EditorSettings = {
   attachment_folder: string;
   store_attachments_with_note: boolean;
@@ -19,6 +26,8 @@ export type EditorSettings = {
   show_vault_dashboard_on_open: boolean;
   max_open_tabs: number;
   editor_max_width_ch: number;
+  text_file_layout: TextFileLayout;
+  text_file_word_wrap: boolean;
   editor_zoom: number;
   line_numbers_enabled: boolean;
   heading_filename_delimiter: HeadingFilenameDelimiter;
@@ -38,6 +47,8 @@ export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
   show_vault_dashboard_on_open: true,
   max_open_tabs: 5,
   editor_max_width_ch: 85,
+  text_file_layout: "full_width",
+  text_file_word_wrap: false,
   editor_zoom: 1,
   line_numbers_enabled: false,
   heading_filename_delimiter: "spaces",
@@ -53,6 +64,8 @@ export const GLOBAL_ONLY_SETTING_KEYS: readonly (keyof EditorSettings)[] = [
   "autosave_enabled",
   "autosave_delay_ms",
   "editor_max_width_ch",
+  "text_file_layout",
+  "text_file_word_wrap",
   "editor_zoom",
   "line_numbers_enabled",
   "heading_filename_delimiter",

@@ -35,6 +35,17 @@ export const editor_theme_spec: ThemeSpec = {
     fontSize: "calc(var(--editor-font-size, 1rem) * var(--editor-zoom, 1))",
     caretColor: "var(--caret-color, var(--foreground, #242424))",
   },
+  "&.md-text-file > .cm-scroller > .cm-content": {
+    // CodeMirror reads computed white-space to measure wrapped lines. Keep
+    // its lineWrapping class for flex sizing and long words when wrap is on.
+    whiteSpace: "var(--text-file-white-space, pre)",
+    // Include the entire unwrapped line in CodeMirror's measured content box.
+    // With wrapping enabled, words can break anywhere and the minimum shrinks.
+    minWidth: "min-content",
+    maxWidth: "var(--text-file-max-width, none)",
+    padding:
+      "var(--text-file-padding-y, 1.5rem) var(--text-file-padding-x, 0.75rem)",
+  },
   [line_selector()]: { padding: "0" },
   ".cm-cursor": {
     borderLeftColor: "var(--caret-color, var(--foreground, #242424))",

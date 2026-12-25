@@ -32,6 +32,9 @@ describe("theme_to_file_text", () => {
       ...create_user_theme("Mocha tweaked", BUILTIN_MOCHA),
       ui_radius: 0.5,
       editor_max_width_ch: 90,
+      text_file_layout: "centered" as const,
+      text_file_padding_x: 1,
+      text_file_padding_y: 2,
     };
 
     const text = theme_to_file_text(mocha_copy);

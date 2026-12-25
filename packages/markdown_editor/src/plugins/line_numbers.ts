@@ -9,10 +9,8 @@ import { EditorView, lineNumbers } from "@codemirror/view";
 // The gutter is always installed and the host shows it with a CSS variable:
 // set --editor-gutter-display to "flex" on :root. Anything else hides it.
 //
-// Placement: the gutter sits left of the centered text column, not at the pane
-// edge. The gutter takes an auto left margin and the content an auto right
-// margin, so the pair is centered together. A hidden gutter has zero width, so
-// the text stays centered.
+// The auto margins center the pair when content has a width cap. Full-width
+// content fills the remaining space, so the gutter stays at the pane edge.
 export function line_numbers(): Extension {
   return [lineNumbers(), line_numbers_theme];
 }
@@ -20,7 +18,8 @@ export function line_numbers(): Extension {
 const line_numbers_theme = EditorView.theme({
   ".cm-gutters": {
     marginLeft: "auto",
-    backgroundColor: "transparent",
+    // The sticky gutter covers code as long lines scroll underneath it.
+    backgroundColor: "var(--background, #fff)",
     border: "none",
     color: "var(--editor-line-number-color, var(--muted-foreground, #737373))",
     fontVariantNumeric: "tabular-nums",

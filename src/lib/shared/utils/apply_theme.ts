@@ -63,6 +63,9 @@ function build_token_entries(theme: Theme): [string, string][] {
     ["--editor-padding-x", `${String(theme.editor_padding_x)}rem`],
     ["--editor-padding-y", `${String(theme.editor_padding_y)}rem`],
 
+    ["--text-file-padding-x", `${String(theme.text_file_padding_x)}rem`],
+    ["--text-file-padding-y", `${String(theme.text_file_padding_y)}rem`],
+
     // Interface
     ["--radius", `${String(theme.ui_radius)}rem`],
     [

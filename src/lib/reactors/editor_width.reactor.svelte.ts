@@ -6,9 +6,14 @@ export function create_editor_width_reactor(ui_store: UIStore): () => void {
     // A theme can override the Layout setting. This is the only writer of
     // --editor-max-width.
     $effect(() => {
+      const theme = ui_store.active_theme;
+      const settings = ui_store.editor_settings;
       apply_editor_width(
-        ui_store.active_theme.editor_max_width_ch ??
-          ui_store.editor_settings.editor_max_width_ch,
+        theme.editor_max_width_ch ?? settings.editor_max_width_ch,
+        theme.text_file_layout === "inherit"
+          ? settings.text_file_layout
+          : theme.text_file_layout,
+        settings.text_file_word_wrap,
       );
     });
   });

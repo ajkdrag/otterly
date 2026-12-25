@@ -107,7 +107,7 @@ Every key is optional. `theme.schema.json` lists all of them with types, ranges 
 - Base: `name`, `extends`, `color_scheme` (`light` or `dark`)
 - Interface: `accent_hue`, `accent_chroma`, `ui_radius`, `file_tree_density`, `font_family_sans`, `font_family_mono`
 - Typography: `font_size`, `line_height`, `paragraph_spacing`, `spacing`, `editor_text_color`, `link_color`
-- Layout: `editor_padding_x`, `editor_padding_y`, `editor_max_width_ch`
+- Layout: `editor_padding_x`, `editor_padding_y`, `editor_max_width_ch`, `text_file_layout`, `text_file_padding_x`, `text_file_padding_y`
 - Headings: `heading_color`, `heading_font_weight`, `heading_1_size` to `heading_6_size`
 - Bold and italic: `bold_style`, `bold_color`, `italic_color`
 - Blockquotes: `blockquote_style`, `blockquote_border_color`, `blockquote_bg_color`, `blockquote_text_color`
@@ -120,6 +120,8 @@ Rules worth knowing:
 
 - Colors take any CSS color: `"#abc"`, `"oklch(0.7 0.1 200)"`, `"light-dark(#fff, #000)"`, `"var(--primary)"`. Typos like `redd` and non-colors like `12px` are errors. `null` clears a color the base theme sets. In YAML, quote colors: an unquoted `#` starts a comment.
 - Fonts are one family name, like `Inter`. Not a CSS stack: `Inter, sans-serif` is an error.
+- Markdown uses `editor_padding_x` and `editor_padding_y` in both views. Other text files use `text_file_padding_x` and `text_file_padding_y` (defaults of 0.75rem and 1.5rem).
+- Set `text_file_layout` to `full_width` or `centered` to override Settings > Layout > Other Text Files. Omit it or use `inherit` to follow the setting. Centered files share the Markdown width limit.
 - `editor_max_width_ch: null` and leaving it out both mean "use the Layout setting". A number overrides the Layout setting while this theme is active.
 - `file_tree_density` (`compact`, `normal`, `comfortable`) sets the file tree row height to 26, 30 or 34 px. The tree is virtualized and places its rows from this setting, so `--size-tree-row` in `tokens` is an error.
 - `paragraph_spacing` is the height of each blank row between blocks, in rem. Blocks with no blank row between them touch. Values below 1.25em change nothing, because a blank row is never shorter than that (the caret needs the room).

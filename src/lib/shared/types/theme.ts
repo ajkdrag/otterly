@@ -1,3 +1,5 @@
+import type { TextFileLayout } from "./editor_settings";
+
 export type ThemeColorScheme = "dark" | "light";
 
 export type ThemeSpacing = "compact" | "normal" | "spacious";
@@ -48,6 +50,9 @@ export type Theme = {
   editor_padding_y: number;
   // null means the Layout setting decides.
   editor_max_width_ch: number | null;
+  text_file_layout: TextFileLayout | "inherit";
+  text_file_padding_x: number;
+  text_file_padding_y: number;
 
   ui_radius: number;
   file_tree_density: ThemeFileTreeDensity;
@@ -112,6 +117,9 @@ const SHARED_DEFAULTS: Omit<
   editor_padding_x: 2,
   editor_padding_y: 3,
   editor_max_width_ch: null,
+  text_file_layout: "inherit",
+  text_file_padding_x: 0.75,
+  text_file_padding_y: 1.5,
   ui_radius: 0.25,
   file_tree_density: "normal",
   bold_style: "default",

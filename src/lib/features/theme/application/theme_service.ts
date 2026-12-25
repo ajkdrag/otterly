@@ -298,6 +298,19 @@ function normalize_theme(raw: Record<string, unknown>): Theme {
     editor_padding_x: num(raw.editor_padding_x, defaults.editor_padding_x),
     editor_padding_y: num(raw.editor_padding_y, defaults.editor_padding_y),
     editor_max_width_ch: nullable_num(raw.editor_max_width_ch),
+    text_file_layout: enum_val(
+      raw.text_file_layout,
+      ["inherit", "full_width", "centered"],
+      defaults.text_file_layout,
+    ),
+    text_file_padding_x: num(
+      raw.text_file_padding_x,
+      defaults.text_file_padding_x,
+    ),
+    text_file_padding_y: num(
+      raw.text_file_padding_y,
+      defaults.text_file_padding_y,
+    ),
 
     ui_radius: num(raw.ui_radius, defaults.ui_radius),
     file_tree_density: enum_val(
