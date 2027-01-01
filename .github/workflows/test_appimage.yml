@@ -36,7 +36,7 @@ jobs:
           export TAURI_SIGNING_PRIVATE_KEY_PASSWORD=""
           pnpm tauri build --bundles appimage --config "$(jq -nc --arg key "$(cat "$key.pub")" '{plugins:{updater:{pubkey:$key}}}')"
           cp "$key.pub" "$(dirname "$APPIMAGE_PATH")/test.pub"
-      - run: bash scripts/check_appimage.sh
+      - run: bash scripts/finish_appimage.sh
       - uses: actions/upload-artifact@v4
         with:
           name: appimage-test

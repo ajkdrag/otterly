@@ -204,9 +204,9 @@ jobs:
           Compress-Archive -Path "$stageDir/*" -DestinationPath $zipName -Force
           gh release upload $env:TAG_NAME $zipName --clobber
 
-      - name: Check AppImage launcher and update metadata
+      - name: Check AppImage and generate delta update file
         if: matrix.os == 'ubuntu-22.04'
-        run: bash scripts/check_appimage.sh
+        run: bash scripts/finish_appimage.sh
 
       - name: Upload AppImage delta update file
         if: matrix.os == 'ubuntu-22.04'

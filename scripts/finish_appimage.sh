@@ -42,6 +42,9 @@ if [[ "$("$APPIMAGE_PATH" --appimage-updateinformation)" != "$LDAI_UPDATE_INFORM
   echo "::error::Unexpected AppImage update information"
   exit 1
 fi
+
+# linuxdeploy does not reliably leave the sidecar beside the signed image.
+zsyncmake -u "${APPIMAGE_PATH##*/}" -o "$APPIMAGE_PATH.zsync" "$APPIMAGE_PATH"
 if ! grep -aFxq "URL: ${APPIMAGE_PATH##*/}" "$APPIMAGE_PATH.zsync"; then
   echo "::error::Missing or incorrect AppImage URL in $APPIMAGE_PATH.zsync"
   exit 1
