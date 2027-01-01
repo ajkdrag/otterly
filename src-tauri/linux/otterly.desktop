@@ -14,6 +14,12 @@ MimeType={{mime_type}}
 {{/if}}
 Actions=new-window;
 
+# We release Linux builds for x86_64 only. appimagetool adds X-AppImage-Version.
+X-AppImage-Homepage=https://github.com/ajkdrag/otterly
+X-AppImage-Name=Otterly
+X-AppImage-Arch=x86_64
+X-AppImage-UpdateURL=https://github.com/ajkdrag/otterly
+
 # The launcher's right-click menu. A second launch hands off to the running
 # Otterly, which opens a window on the vault picker (single-instance plugin).
 [Desktop Action new-window]

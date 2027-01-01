@@ -1,0 +1,69 @@
+name: Test AppImage updates
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          shared-key: linux-x86_64
+          save-if: false
+      - run: bash scripts/prepare_appimage.sh
+      - run: pnpm install --frozen-lockfile
+      - name: Build with a disposable updater key
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          key="$RUNNER_TEMP/test.key"
+          pnpm tauri signer generate --ci -w "$key" >/dev/null
+          export TAURI_SIGNING_PRIVATE_KEY="$key"
+          export TAURI_SIGNING_PRIVATE_KEY_PASSWORD=""
+          pnpm tauri build --bundles appimage --config "$(jq -nc --arg key "$(cat "$key.pub")" '{plugins:{updater:{pubkey:$key}}}')"
+          cp "$key.pub" "$(dirname "$APPIMAGE_PATH")/test.pub"
+      - run: bash scripts/finish_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage-test
+          path: |
+            src-tauri/target/release/bundle/appimage/*.AppImage*
+            src-tauri/target/release/bundle/appimage/test.pub
+          retention-days: 7
+
+  verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: appimage-test
+      - name: Verify updater signature and reconstruct from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apache2 minisign zsync
+          image="$(echo *.AppImage)"
+          base64 -d < test.pub > updater.pub
+          base64 -d < "$image.sig" > "$image.minisig"
+          minisign -Vm "$image" -p updater.pub
+
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*_amd64.AppImage' --output previous
+          # zsync needs HTTP byte ranges, including multipart responses.
+          sudo cp "$image" "$image.zsync" /var/www/html/
+          sudo systemctl start apache2
+          zsync -i previous -o rebuilt "http://127.0.0.1/$image.zsync"
+          cmp rebuilt "$image"
