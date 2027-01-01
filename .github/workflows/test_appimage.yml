@@ -2,8 +2,6 @@ name: Test AppImage updates
 
 on:
   workflow_dispatch:
-  push:
-    branches: [test/appimage-updates]
 
 permissions:
   contents: read
