@@ -132,16 +132,9 @@ jobs:
           shared-key: ${{ matrix.target_key }}
           save-if: false
 
-      - name: Install Linux build dependencies
+      - name: Prepare Linux packaging
         if: matrix.os == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev \
-            libgtk-3-dev \
-            librsvg2-dev \
-            patchelf
+        run: bash scripts/prepare_appimage.sh
 
       - name: Prepare Windows signing inputs
         if: matrix.os == 'windows-latest'
@@ -211,35 +204,16 @@ jobs:
           Compress-Archive -Path "$stageDir/*" -DestinationPath $zipName -Force
           gh release upload $env:TAG_NAME $zipName --clobber
 
-      # appimage.github.io lints the AppDir with `[ -e .DirIcon ]`, and -e
-      # follows symlinks. Older tauri CLIs (before 2.12) wrote .DirIcon as an
-      # absolute symlink into the runner's build dir, so it dangled on every
-      # other machine. Extract the real artifact and check it the same way.
-      - name: Check AppImage has a usable .DirIcon
+      - name: Check AppImage launcher and update metadata
         if: matrix.os == 'ubuntu-22.04'
-        shell: bash
-        run: |
-          appimage_path="$(ls "$PWD"/${{ matrix.bundle_root }}/appimage/*.AppImage)"
-          extract_dir="$(mktemp -d)"
-          cd "$extract_dir"
-          "$appimage_path" --appimage-extract >/dev/null
+        run: bash scripts/check_appimage.sh
 
-          for required in AppRun .DirIcon; do
-            if [ ! -e "squashfs-root/$required" ]; then
-              echo "::error::$required is missing or a dangling symlink in $appimage_path"
-              ls -la squashfs-root
-              exit 1
-            fi
-          done
-
-          # Resolving on the runner hides an absolute link, so reject those too.
-          dir_icon_target="$(readlink squashfs-root/.DirIcon || true)"
-          case "$dir_icon_target" in
-            /*)
-              echo "::error::.DirIcon is an absolute symlink to $dir_icon_target"
-              exit 1
-              ;;
-          esac
+      - name: Upload AppImage delta update file
+        if: matrix.os == 'ubuntu-22.04'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+        run: gh release upload "$TAG_NAME" "$APPIMAGE_PATH.zsync" --clobber
 
   finalize_release:
     needs: [create_release, build]
@@ -264,6 +238,25 @@ jobs:
         run: |
           gh release view "$TAG_NAME" --json assets --jq '[.assets[].name]' > release-assets.json
           gh release download "$TAG_NAME" --pattern '*.sig' --dir release-signatures
+
+      # Check the bytes users will download against the key in the app.
+      - name: Verify uploaded AppImage signature
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y minisign
+          version="$(jq -er .version src-tauri/tauri.conf.json)"
+          appimage="otterly_${version}_amd64.AppImage"
+          jq -e --arg image "$appimage" '
+            map(select(endswith(".AppImage"))) == [$image] and
+            index($image + ".zsync") != null
+          ' release-assets.json
+          gh release download "$TAG_NAME" --pattern "$appimage"
+          jq -r .plugins.updater.pubkey src-tauri/tauri.conf.json | base64 -d > updater.pub
+          base64 -d < "release-signatures/$appimage.sig" > "$appimage.minisig"
+          minisign -Vm "$appimage" -p updater.pub
 
       - name: Build updater manifest
         run: |
